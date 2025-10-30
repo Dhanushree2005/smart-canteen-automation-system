@@ -1,0 +1,287 @@
+C:\xampp\htdocs\digidinex\ │ ├── index.php ├── login.php ├── register.php ├── dashboard.php ├── menu.php ├── order.php ├── payment.php ├── ai_explain.php ├── notifications.php ├── logout.php │ ├── admin\ │ ├── admin_login.php │ ├── admin_dashboard.php │ ├── manage_menu.php │ ├── view_orders.php │ ├── feedback.php │ └── logout.php │ ├── assets\ │ ├── css\ │ │ └── style.css │ ├── js\ │ │ └── script.js │ └── images\ │ ├── bg.jpg │ ├── logo.png │ ├── food1.jpg │ ├── food2.jpg │ └── ai.png │ └── database\ └── digidinex_db.sql
+<?php
+$servername = "localhost";
+$username = "root";
+$password = "";
+$dbname = "digidinex_db";
+
+// Create connection
+$conn = new mysqli($servername, $username, $password, $dbname);
+
+// Check connection
+if ($conn->connect_error) {
+    die("Connection failed: " . $conn->connect_error);
+}
+?>
+<?php
+include('db_connect.php');
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $name = trim($_POST['name']);
+    $email = trim($_POST['email']);
+    $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
+
+    // Insert user into database
+    $sql = "INSERT INTO users (name, email, password) VALUES ('$name', '$email', '$password')";
+
+    if ($conn->query($sql) === TRUE) {
+        echo "<script>alert('Registration successful! Redirecting to login page...'); 
+        window.location.href='login.php';</script>";
+    } else {
+        echo "<script>alert('Error: " . $conn->error . "');</script>";
+    }
+}
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DigiDinex - Register</title>
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+body {
+  background: url('assets/images/bg.jpg') no-repeat center center fixed;
+  background-size: cover;
+  font-family: 'Poppins', sans-serif;
+  color: #fff;
+  text-align: center;
+  margin-top: 80px;
+}
+
+h1 {
+  font-size: 36px;
+  color: #00FF99;
+  text-shadow: 2px 2px 10px #000;
+}
+
+form {
+  background-color: rgba(0,0,0,0.7);
+  display: inline-block;
+  padding: 40px 60px;
+  border-radius: 20px;
+  box-shadow: 0 0 20px rgba(255,255,255,0.3);
+}
+
+input {
+  padding: 10px;
+  margin: 10px 0;
+  width: 250px;
+  border: none;
+  border-radius: 10px;
+  font-size: 18px;
+}
+
+button {
+  background: #00FF99;
+  border: none;
+  padding: 12px 25px;
+  font-size: 18px;
+  border-radius: 8px;
+  color: #000;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #00cc77;
+}
+</style>
+</head>
+<body>
+  <h1>🌟 DigiDinex Smart Canteen 🌟</h1>
+  <form method="POST">
+    <input type="text" name="name" placeholder="Enter your name" required><br>
+    <input type="email" name="email" placeholder="Enter your email" required><br>
+    <input type="password" name="password" placeholder="Enter your password" required><br>
+    <button type="submit">Register</button>
+  </form>
+</body>
+</html>
+
+<?php
+include('db_connect.php');
+session_start();
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $email = trim($_POST['email']);
+    $password = trim($_POST['password']);
+
+    $sql = "SELECT * FROM users WHERE email='$email'";
+    $result = $conn->query($sql);
+
+    if ($result->num_rows > 0) {
+        $row = $result->fetch_assoc();
+
+        // Verify hashed password
+        if (password_verify($password, $row['password'])) {
+            $_SESSION['user_id'] = $row['user_id'];
+            $_SESSION['name'] = $row['name'];
+            $_SESSION['role'] = $row['role'];
+
+            // Redirect to dashboard
+            echo "<script>alert('Login Successful!'); window.location.href='dashboard.php';</script>";
+        } else {
+            echo "<script>alert('Invalid password! Please try again.');</script>";
+        }
+    } else {
+        echo "<script>alert('Email not found! Please register first.');</script>";
+    }
+}
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DigiDinex - Login</title>
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+body {
+  background: url('assets/images/bg.jpg') no-repeat center center fixed;
+  background-size: cover;
+  font-family: 'Poppins', sans-serif;
+  color: #fff;
+  text-align: center;
+  margin-top: 80px;
+}
+
+h1 {
+  font-size: 36px;
+  color: #00FF99;
+  text-shadow: 2px 2px 10px #000;
+}
+
+form {
+  background-color: rgba(0,0,0,0.7);
+  display: inline-block;
+  padding: 40px 60px;
+  border-radius: 20px;
+  box-shadow: 0 0 20px rgba(255,255,255,0.3);
+}
+
+input {
+  padding: 10px;
+  margin: 10px 0;
+  width: 250px;
+  border: none;
+  border-radius: 10px;
+  font-size: 18px;
+}
+
+button {
+  background: #00FF99;
+  border: none;
+  padding: 12px 25px;
+  font-size: 18px;
+  border-radius: 8px;
+  color: #000;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #00cc77;
+}
+</style>
+</head>
+<body>
+  <h1>🔐 DigiDinex Smart Canteen Login</h1>
+  <form method="POST">
+    <input type="email" name="email" placeholder="Enter your email" required><br>
+    <input type="password" name="password" placeholder="Enter your password" required><br>
+    <button type="submit">Login</button><br><br>
+    <a href="register.php" style="color:#00FF99;">New user? Register here</a>
+  </form>
+</body>
+</html>
+
+<?php
+session_start();
+if (!isset($_SESSION['user_id'])) {
+    header("Location: login.php");
+    exit();
+}
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DigiDinex - Dashboard</title>
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+body {
+  background: url('assets/images/bg.jpg') no-repeat center center fixed;
+  background-size: cover;
+  font-family: 'Poppins', sans-serif;
+  color: #fff;
+  text-align: center;
+  margin-top: 80px;
+}
+
+.container {
+  background-color: rgba(0,0,0,0.7);
+  display: inline-block;
+  padding: 50px 70px;
+  border-radius: 20px;
+  box-shadow: 0 0 25px rgba(0,255,150,0.5);
+}
+
+h1 {
+  color: #00FF99;
+  font-size: 40px;
+  text-shadow: 2px 2px 10px #000;
+}
+
+a {
+  display: inline-block;
+  background: #00FF99;
+  color: black;
+  padding: 12px 30px;
+  border-radius: 10px;
+  text-decoration: none;
+  margin: 10px;
+  transition: 0.3s;
+  font-weight: bold;
+}
+
+a:hover {
+  background: #00cc77;
+  transform: scale(1.05);
+}
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>Welcome, <?php echo $_SESSION['name']; ?> 🎉</h1>
+    <p>You have successfully logged in to DigiDinex Smart Canteen!</p>
+    <a href="menu.php">🍔 View Menu</a>
+    <a href="order.php">🕒 Book Slot</a>
+    <a href="notifications.php">🔔 Notifications</a>
+    <a href="logout.php">🚪 Logout</a>
+  </div>
+</body>
+</html>
+
+if (password_verify($password, $row['password'])) {
+    $_SESSION['user_id'] = $row['user_id'];
+    $_SESSION['name'] = $row['name'];
+    $_SESSION['role'] = $row['role'];
+    header("Location: dashboard.php");
+    exit();
+}
+
+CREATE TABLE IF NOT EXISTS menu_items (
+  item_id INT AUTO_INCREMENT PRIMARY KEY,
+  item_name VARCHAR(100) NOT NULL,
+  description TEXT,
+  price DECIMAL(10,2) NOT NULL,
+  image VARCHAR(255)
+);
+
+INSERT INTO menu_items (item_name, description, price, image) VALUES
+('Veg Biryani', 'Delicious Hyderabadi-style biryani', 80.00, 'assets/images/food1.jpg'),
+('Paneer Butter Masala', 'Rich creamy paneer curry', 90.00, 'assets/images/food2.jpg'),
+('Dosa Combo', 'Crispy dosa with chutney & sambar', 60.00, 'assets/images/food1.jpg'),
+('Tea', 'Hot South Indian tea', 15.00, 'assets/images/food2.jpg');
